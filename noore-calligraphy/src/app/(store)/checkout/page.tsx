@@ -83,6 +83,8 @@ export default function CheckoutPage() {
 
         if (!form.phone.trim()) {
             newErrors.phone = "Phone number is required";
+        } else if (!/^3\d{9}$/.test(form.phone)) {
+            newErrors.phone = "Enter a valid 10-digit mobile number";
         }
 
         if (!form.address.trim()) {

@@ -27,6 +27,7 @@ export default function Navbar() {
           <Link href="/collections" className="hover:text-[#c3a16b]">Collections</Link>
           <Link href="/shop" className="hover:text-[#c3a16b]">Shop</Link>
           <Link href="/about" className="hover:text-[#c3a16b]">Our Story</Link>
+          <Link href="/contact" className="hover:text-[#c3a16b]">Contact</Link>
         </div>
 
         <div className="flex items-center gap-5 text-white">

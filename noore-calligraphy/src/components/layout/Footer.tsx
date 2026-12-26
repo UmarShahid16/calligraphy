@@ -36,7 +36,7 @@ export default function Footer() {
           </h3>
 
           <div className="flex flex-col gap-4 text-sm text-white/60">
-            <Link href="/shipping">Shipping Information</Link>
+            <Link href="/shipping">Shipping & Delivery</Link>
             <Link href="/returns">Returns & Exchanges</Link>
             <Link href="/privacy">Privacy Policy</Link>
             <Link href="/terms">Terms & Conditions</Link>
