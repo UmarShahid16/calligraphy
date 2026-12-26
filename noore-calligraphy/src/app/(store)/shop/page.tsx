@@ -9,6 +9,9 @@ import {
     SlidersHorizontal,
     ShoppingBag,
     ArrowUpRight,
+    Check,
+    X,
+    ArrowRight,
 } from "lucide-react";
 
 import Navbar from "@/components/layout/Navbar";
@@ -380,39 +383,93 @@ export default function ShopPage() {
             <Footer />
 
             {/* ADD TO CART SUCCESS POPUP */}
+
             {addedProduct && (
-                <div className="fixed bottom-6 right-6 z-[100] w-[340px] border border-[#c3a16b]/40 bg-[#171713] p-6 text-white shadow-2xl">
+                <div className="fixed right-5 top-24 z-[100] w-[calc(100%-40px)] max-w-[390px] animate-[slideIn_0.4s_ease-out] sm:right-8">
 
-                    <div className="flex items-start justify-between">
-                        <div>
-                            <p className="text-xs uppercase tracking-[0.2em] text-[#c3a16b]">
-                                Added to Bag
-                            </p>
+                    <div className="relative overflow-hidden border border-[#c3a16b]/50 bg-[#211f19] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.3)]">
 
-                            <p className="mt-2 text-sm">
-                                {addedProduct}
-                            </p>
+                        {/* TOP ACCENT */}
+                        <div className="absolute left-0 top-0 h-[2px] w-full bg-[#c3a16b]" />
+
+                        {/* HEADER */}
+                        <div className="flex items-center justify-between border-b border-white/10 pb-5">
+
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-9 w-9 items-center justify-center rounded-full border border-[#c3a16b]/50">
+                                    <Check size={17} className="text-[#d5b77e]" />
+                                </div>
+
+                                <div>
+                                    <p className="text-[10px] uppercase tracking-[0.25em] text-[#d5b77e]">
+                                        Successfully Added
+                                    </p>
+
+                                    <p className="mt-1 font-editorial text-xl text-white">
+                                        Added to Your Bag
+                                    </p>
+                                </div>
+                            </div>
+
+                            <button
+                                type="button"
+                                onClick={() => setAddedProduct(null)}
+                                aria-label="Close notification"
+                                className="text-white/50 transition hover:text-white"
+                            >
+                                <X size={19} />
+                            </button>
+
                         </div>
 
-                        <button onClick={() => setAddedProduct(null)}>
-                            ×
+                        {/* PRODUCT INFO */}
+                        <div className="flex items-center gap-4 py-5">
+
+                            <div
+                                className="flex h-[76px] w-[76px] shrink-0 items-center justify-center border border-[#c3a16b]/40"
+                                style={{ backgroundColor: addedProduct.color }}
+                            >
+                                <span className="font-editorial text-3xl text-[#a17c45]">
+                                    {addedProduct.artwork}
+                                </span>
+                            </div>
+
+                            <div className="min-w-0">
+                                <p className="text-[9px] uppercase tracking-[0.2em] text-[#c3a16b]">
+                                    NOORÉ EXCLUSIVE
+                                </p>
+
+                                <h3 className="mt-2 font-editorial text-2xl text-white">
+                                    {addedProduct.name}
+                                </h3>
+
+                                <p className="mt-1 text-xs text-white/50">
+                                    Your selection is waiting for you.
+                                </p>
+                            </div>
+
+                        </div>
+
+                        {/* ACTIONS */}
+                        <Link
+                            href="/cart"
+                            onClick={() => setAddedProduct(null)}
+                            className="flex w-full items-center justify-center gap-3 bg-[#c3a16b] px-5 py-4 text-[10px] uppercase tracking-[0.2em] text-[#171713] transition hover:bg-[#e0c18b]"
+                        >
+                            <ShoppingBag size={15} />
+                            View My Bag
+                            <ArrowRight size={15} />
+                        </Link>
+
+                        <button
+                            type="button"
+                            onClick={() => setAddedProduct(null)}
+                            className="mt-4 w-full text-center text-[10px] uppercase tracking-[0.2em] text-white/50 transition hover:text-[#d5b77e]"
+                        >
+                            Continue Shopping
                         </button>
+
                     </div>
-
-                    <Link
-                        href="/cart"
-                        className="mt-5 flex w-full items-center justify-center bg-[#c3a16b] px-5 py-3 text-xs uppercase tracking-[0.2em] text-[#171713]"
-                    >
-                        View My Bag →
-                    </Link>
-
-                    <button
-                        onClick={() => setAddedProduct(null)}
-                        className="mt-3 w-full text-xs text-white/50"
-                    >
-                        Continue Shopping
-                    </button>
-
                 </div>
             )}
 

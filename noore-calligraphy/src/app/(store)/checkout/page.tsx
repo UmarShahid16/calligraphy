@@ -17,11 +17,20 @@ import {
     LockKeyhole,
 } from "lucide-react";
 
+const BANK_DETAILS = {
+    bankName: "Meezan Bank",
+    accountTitle: "NOORE ART STUDIO",
+    accountNumber: "01234567890123",
+    iban: "PK00MEZN0000001234567890",
+};
+
 type PaymentMethod = "cod" | "bank" | "online";
 
 export default function CheckoutPage() {
     const items = useCartStore((state) => state.items);
     const clearCart = useCartStore((state) => state.clearCart);
+
+    const [orderTotal, setOrderTotal] = useState(0);
 
     const router = useRouter();
 
@@ -69,6 +78,10 @@ export default function CheckoutPage() {
     const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault();
 
+
+         console.log("1. handleSubmit triggered");
+    console.log("2. Payment Method:", paymentMethod);
+
         const newErrors: Record<string, string> = {};
 
         if (!form.fullName.trim()) {
@@ -95,9 +108,16 @@ export default function CheckoutPage() {
             newErrors.city = "Please select your city";
         }
 
+        console.log("3. Validation Errors:", newErrors);
+
         setErrors(newErrors);
 
-        if (Object.keys(newErrors).length > 0) return;
+        if (Object.keys(newErrors).length > 0){
+             console.log("4. Validation failed");
+            return;
+        } 
+
+        console.log("5. Validation passed");
 
         const orderId = `NOO-${Date.now().toString().slice(-8)}`;
 
@@ -110,11 +130,22 @@ export default function CheckoutPage() {
             shipping,
             total,
             paymentMethod,
-            status: "Order placed",
+            status:
+                paymentMethod === "bank"
+                    ? "Awaiting Bank Transfer"
+                    : "Order placed",
+            paymentStatus:
+                paymentMethod === "bank"
+                    ? "Pending Verification"
+                    : "Pending",
+            bankDetails:
+                paymentMethod === "bank" ? BANK_DETAILS : null,
         };
 
         // First save order details for the Thank You page
         sessionStorage.setItem("noore-last-order", JSON.stringify(order));
+
+        setOrderTotal(total);
 
         // Then empty the shopping cart
         clearCart();
@@ -589,8 +620,8 @@ export default function CheckoutPage() {
             <Footer />
 
             {showSuccess && (
-                <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 px-4 py-6 backdrop-blur-sm">
-                    <div className="relative w-full max-w-md bg-[#f5f1e8] px-7 py-10 text-center shadow-2xl sm:px-10">
+                <div className="fixed inset-0 z-[100] flex items-start justify-center overflow-y-auto bg-black/70 px-4 py-6 backdrop-blur-sm sm:items-center">
+                    <div className="relative my-auto max-h-[calc(100dvh-3rem)] w-full max-w-md overflow-y-auto bg-[#f5f1e8] px-7 py-10 text-center shadow-2xl overscroll-contain sm:px-10">
 
                         <button
                             type="button"
@@ -600,18 +631,6 @@ export default function CheckoutPage() {
                         >
                             <X size={20} />
                         </button>
-
-                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full border border-[#c3a16b]">
-                            <CheckCircle2
-                                size={34}
-                                strokeWidth={1.4}
-                                className="text-[#a17c45]"
-                            />
-                        </div>
-
-                        <p className="mt-7 text-[10px] uppercase tracking-[0.35em] text-[#a17c45]">
-                            NOORÉ — The Art of Sacred Expression
-                        </p>
 
                         <h2 className="mt-4 font-editorial text-4xl text-[#171713]">
                             Order Received!
@@ -632,12 +651,88 @@ export default function CheckoutPage() {
                             </p>
                         </div>
 
+
+                        {paymentMethod === "bank" && (
+                            <div className="mt-6 border border-[#d9d0bf] bg-[#eee8dc] p-5 text-left">
+
+                                <div className="mb-4">
+                                    <p className="text-[10px] uppercase tracking-[0.2em] text-[#a17c45]">
+                                        Payment Instructions
+                                    </p>
+
+                                    <h3 className="mt-2 font-editorial text-2xl text-[#171713]">
+                                        Complete Your Bank Transfer
+                                    </h3>
+
+                                    <p className="mt-2 text-xs leading-6 text-[#777064]">
+                                        Please transfer the total amount using the bank details below.
+                                        Include your order number as the payment reference.
+                                    </p>
+                                </div>
+
+                                <div className="space-y-4 border-t border-[#d9d0bf] pt-4 text-xs">
+
+                                    <div>
+                                        <p className="text-[#777064]">Bank Name</p>
+                                        <p className="mt-1 font-medium text-[#171713]">
+                                            {BANK_DETAILS.bankName}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[#777064]">Account Title</p>
+                                        <p className="mt-1 font-medium text-[#171713]">
+                                            {BANK_DETAILS.accountTitle}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[#777064]">Account Number</p>
+                                        <p className="mt-1 break-all font-medium tracking-wider text-[#171713]">
+                                            {BANK_DETAILS.accountNumber}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[#777064]">IBAN</p>
+                                        <p className="mt-1 break-all font-medium tracking-wider text-[#171713]">
+                                            {BANK_DETAILS.iban}
+                                        </p>
+                                    </div>
+
+                                    <div className="border-t border-[#d9d0bf] pt-4">
+                                        <p className="text-[#777064]">Amount to Transfer</p>
+                                        <p className="mt-1 text-lg font-medium text-[#a17c45]">
+                                            Rs. {orderTotal.toLocaleString("en-PK")}
+                                        </p>
+                                    </div>
+
+                                    <div>
+                                        <p className="text-[#777064]">Payment Reference</p>
+                                        <p className="mt-1 font-medium text-[#171713]">
+                                            {createdOrderId}
+                                        </p>
+                                    </div>
+
+                                </div>
+
+                                <p className="mt-4 border-t border-[#d9d0bf] pt-4 text-[11px] leading-5 text-[#777064]">
+                                    Your order will remain pending until the bank transfer is received
+                                    and verified by our team.
+                                </p>
+
+                            </div>
+                        )}
+
+
                         <button
                             type="button"
                             onClick={() => router.push("/thank-you")}
-                            className="mt-7 w-full bg-[#171713] px-6 py-4 text-xs uppercase tracking-[0.2em] text-white transition hover:bg-[#c3a16b] hover:text-[#171713]"
+                            className="cursor-pointer mt-7 w-full bg-[#171713] px-6 py-4 text-xs uppercase tracking-[0.2em] text-white transition hover:bg-[#c3a16b] hover:text-[#171713]"
                         >
-                            View Order Confirmation
+                            {paymentMethod === "bank"
+                                ? "View Order & Payment Details"
+                                : "View Order Confirmation"}
                         </button>
 
                         <p className="mt-5 text-[10px] tracking-wide text-[#777064]">
