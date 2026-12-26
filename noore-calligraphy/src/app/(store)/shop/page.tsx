@@ -93,7 +93,13 @@ export default function ShopPage() {
         state.items.reduce((total, item) => total + item.quantity, 0)
     );
 
-    const [addedProduct, setAddedProduct] = useState<string | null>(null);
+    type AddedProduct = {
+        name: string;
+        color: string;
+        artwork: string;
+    };
+
+    const [addedProduct, setAddedProduct] = useState<AddedProduct | null>(null);
 
     const [activeCategory, setActiveCategory] = useState("All Artwork");
     const [search, setSearch] = useState("");
@@ -128,7 +134,11 @@ export default function ShopPage() {
             color: product.color,
         });
 
-        setAddedProduct(product.name);
+        setAddedProduct({
+            name: product.name,
+            color: product.color,
+            artwork: product.artwork,
+        });
     };
 
     const filteredProducts = useMemo(() => {
